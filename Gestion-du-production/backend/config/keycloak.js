@@ -5,10 +5,10 @@ import Keycloak from 'keycloak-connect';
 const memoryStore = new session.MemoryStore();
 
 const keycloakConfig = {
-  clientId: 'ClientGP',
-  bearerOnly: true, // if you only use Bearer tokens
-  serverUrl: 'http://localhost:8081/',
-  realm: 'Gestion_du_Production',
+  clientId: process.env.KEYCLOAK_CLIENT_ID || 'ClientGP',
+  bearerOnly: true,
+  serverUrl: process.env.KEYCLOAK_URL || 'http://localhost:8081',
+  realm: process.env.KEYCLOAK_REALM || 'Gestion_du_Production',
 };
 
 const keycloak = new Keycloak({ store: memoryStore }, keycloakConfig);
