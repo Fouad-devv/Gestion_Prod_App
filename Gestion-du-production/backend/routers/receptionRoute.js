@@ -1,0 +1,16 @@
+import express from 'express';
+import {
+  creerReception,
+  getReceptions,
+  creerLivraison,
+  getLivraisons,
+} from '../controllers/receptionController.js';
+
+const router = express.Router();
+
+router.get('/receptions',   getReceptions);
+router.post('/receptions',  creerReception);
+router.get('/livraisons',   getLivraisons);
+router.post('/livraisons',  creerLivraison);
+
+export default router;
