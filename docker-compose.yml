@@ -2,6 +2,24 @@ name: gp-qualite
 
 services:
 
+  # ── PostgreSQL for Keycloak ───────────────────────────────────────────────────
+  keycloak-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - keycloak-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
   # ── Keycloak 26 ──────────────────────────────────────────────────────────────
   keycloak:
     image: quay.io/keycloak/keycloak:latest
@@ -12,6 +30,10 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: fouad
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
     ports:
       - "8081:8080"          # browser / backend dev → http://localhost:8081
     depends_on:
@@ -64,5 +86,8 @@ services:
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  keycloak-db-data:
 
 
