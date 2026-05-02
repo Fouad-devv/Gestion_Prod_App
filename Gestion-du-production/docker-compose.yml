@@ -34,6 +34,8 @@ services:
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: keycloak
+    volumes:
+      - ./keycloak-theme:/opt/keycloak/themes   # custom GMPP theme
     ports:
       - "8081:8080"          # browser / backend dev → http://localhost:8081
     depends_on:
