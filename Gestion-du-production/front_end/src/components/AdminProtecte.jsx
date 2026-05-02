@@ -13,7 +13,9 @@ export const AdminRouteProtector = ({ children }) => {
   }
 
   // if user is authenticated but not an admin → show unauthorized
-  if (!keycloak.hasRealmRole('admin')) {
+  const tp = keycloak?.tokenParsed || {};
+  const hasAdmin = tp.gmpp_role === "admin" || (tp.realm_access?.roles || []).includes("admin");
+  if (!hasAdmin) {
     return <p className="p-10 text-center">You are not authorized to view this page</p>;
   }
 

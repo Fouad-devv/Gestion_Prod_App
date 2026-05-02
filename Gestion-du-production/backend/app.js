@@ -12,6 +12,7 @@ import { connectDB } from './config/mongoConn.js';
 import { keycloak, memoryStore } from './config/keycloak.js';
 
 // Middleware
+import { bearerAuth } from './Middleware/bearerAuth.js';
 import { attachUserId } from './Middleware/attachUserId.js';
 import { errorHandler, notFound } from './Middleware/errorHandler.js';
 
@@ -63,7 +64,7 @@ app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date() 
 
 
 // ─── Protected routes ──────────────────────────────────────────────────────
-app.use(keycloak.protect(), attachUserId);
+app.use(bearerAuth, attachUserId);
 
 // Données de base
 app.use('/api/articles',      articleRoute);

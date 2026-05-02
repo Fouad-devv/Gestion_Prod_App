@@ -107,6 +107,11 @@ router.post('/', handle(async (req, res) => {
     if (toAssign.length > 0) {
       await api.post(`/users/${newId}/role-mappings/realm`, toAssign);
     }
+    // Keep gmpp_role attribute in sync (used by token mapper in KC 26)
+    const topRole = ['admin', 'controleur', 'editor', 'user'].find(r => roles.includes(r));
+    if (topRole) {
+      await api.put(`/users/${newId}`, { username, email, firstName, lastName, enabled, emailVerified: true, attributes: { gmpp_role: [topRole] } });
+    }
   }
 
   const { data: created } = await api.get(`/users/${newId}`);
@@ -162,6 +167,14 @@ router.post('/:id/roles', handle(async (req, res) => {
   }
 
   await api.post(`/users/${req.params.id}/role-mappings/realm`, toAssign);
+
+  // Keep gmpp_role attribute in sync
+  const topRole = ['admin', 'controleur', 'editor', 'user'].find(r => roles.includes(r));
+  if (topRole) {
+    const { data: u } = await api.get(`/users/${req.params.id}`);
+    await api.put(`/users/${req.params.id}`, { ...u, attributes: { ...(u.attributes || {}), gmpp_role: [topRole] } });
+  }
+
   res.json({ success: true, message: 'Rôles assignés.' });
 }));
 

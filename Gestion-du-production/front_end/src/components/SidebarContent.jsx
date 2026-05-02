@@ -28,12 +28,21 @@ export default function SidebarContent({ sidebarOpen, setSidebarOpen, setPage, p
   const { keycloak } = useKeycloak();
   const [profileOpen, setProfileOpen] = useState(false);
 
-  const username = keycloak?.tokenParsed?.preferred_username || "Utilisateur";
-  const email    = keycloak?.tokenParsed?.email || "";
-  const isAdmin  = keycloak?.hasRealmRole?.("admin") ?? false;
+  // Prefer access token parsed (where roles are usually present), fall back to tokenParsed/idTokenParsed
+  const tokenParsed = keycloak?.accessTokenParsed || keycloak?.tokenParsed || keycloak?.idTokenParsed || {};
+  const username = tokenParsed.preferred_username || tokenParsed.name || tokenParsed.given_name || tokenParsed.email || tokenParsed.sub || "Utilisateur";
+  const email    = tokenParsed.email || "";
 
-  // Pick highest role for display
-  const roleKey   = isAdmin ? "admin" : keycloak?.hasRealmRole?.("user") ? "user" : "default";
+  // gmpp_role is a custom claim set by Keycloak attribute mapper (most reliable in KC 26)
+  // realm_access.roles is the standard OIDC claim (may also be present)
+  const gmppRole  = tokenParsed.gmpp_role;
+  const realmRoles = tokenParsed.realm_access?.roles || [];
+  const clientId = import.meta.env.VITE_KEYCLOAK_CLIENT_ID;
+  const clientRoles = tokenParsed.resource_access?.[clientId]?.roles || [];
+  const isAdmin = gmppRole === "admin" || realmRoles.includes("admin") || clientRoles.includes("admin");
+
+  const hasUserRole = gmppRole === "user" || realmRoles.includes("user") || clientRoles.includes("user");
+  const roleKey   = isAdmin ? "admin" : hasUserRole ? "user" : "default";
   const roleStyle = ROLE_STYLE[roleKey];
 
   return (

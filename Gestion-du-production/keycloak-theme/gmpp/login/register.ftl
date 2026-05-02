@@ -6,7 +6,7 @@
   <title>GMPP — Créer un compte</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${url.resourcesUrl}/css/login.css">
+  <link rel="stylesheet" href="${url.resourcesPath}/css/login.css">
 </head>
 <body>
 <div class="gmpp-layout">
@@ -115,7 +115,7 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" for="firstName">PRÉNOM</label>
-            <div class="input-wrapper <#if messagesPerField.existsError('firstName')>input-error</#if>">
+            <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('firstName')>input-error</#if>">
               <span class="input-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -125,20 +125,20 @@
                      id="firstName"
                      name="firstName"
                      class="form-input"
-                     value="${(register.formData.firstName!'')?html}"
+                     value="${register.formData.firstName!''}"
                      placeholder="Prénom"
                      autocomplete="given-name"
                      autofocus
                      tabindex="1" />
             </div>
-            <#if messagesPerField.existsError('firstName')>
+            <#if messagesPerField?? && messagesPerField.existsError('firstName')>
             <span style="font-size:11px; color:#f87171;">${messagesPerField.get('firstName')?no_esc}</span>
             </#if>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="lastName">NOM</label>
-            <div class="input-wrapper <#if messagesPerField.existsError('lastName')>input-error</#if>">
+            <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('lastName')>input-error</#if>">
               <span class="input-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -148,12 +148,12 @@
                      id="lastName"
                      name="lastName"
                      class="form-input"
-                     value="${(register.formData.lastName!'')?html}"
+                     value="${register.formData.lastName!''}"
                      placeholder="Nom de famille"
                      autocomplete="family-name"
                      tabindex="2" />
             </div>
-            <#if messagesPerField.existsError('lastName')>
+            <#if messagesPerField?? && messagesPerField.existsError('lastName')>
             <span style="font-size:11px; color:#f87171;">${messagesPerField.get('lastName')?no_esc}</span>
             </#if>
           </div>
@@ -161,7 +161,7 @@
 
         <div class="form-group">
           <label class="form-label" for="email">ADRESSE EMAIL</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('email')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('email')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
@@ -172,12 +172,12 @@
                    id="email"
                    name="email"
                    class="form-input"
-                   value="${(register.formData.email!'')?html}"
+                   value="${register.formData.email!''}"
                    placeholder="votre@email.com"
                    autocomplete="email"
                    tabindex="3" />
           </div>
-          <#if messagesPerField.existsError('email')>
+          <#if messagesPerField?? && messagesPerField.existsError('email')>
           <span style="font-size:11px; color:#f87171;">${messagesPerField.get('email')?no_esc}</span>
           </#if>
         </div>
@@ -185,7 +185,7 @@
         <#if !realm.registrationEmailAsUsername>
         <div class="form-group">
           <label class="form-label" for="username">NOM D'UTILISATEUR</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('username')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('username')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -195,12 +195,12 @@
                    id="username"
                    name="username"
                    class="form-input"
-                   value="${(register.formData.username!'')?html}"
+                   value="${register.formData.username!''}"
                    placeholder="nom.utilisateur"
                    autocomplete="username"
                    tabindex="4" />
           </div>
-          <#if messagesPerField.existsError('username')>
+          <#if messagesPerField?? && messagesPerField.existsError('username')>
           <span style="font-size:11px; color:#f87171;">${messagesPerField.get('username')?no_esc}</span>
           </#if>
         </div>
@@ -208,7 +208,7 @@
 
         <div class="form-group">
           <label class="form-label" for="password">MOT DE PASSE</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('password','password-confirm')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('password','password-confirm')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
@@ -235,7 +235,7 @@
 
         <div class="form-group">
           <label class="form-label" for="password-confirm">CONFIRMER LE MOT DE PASSE</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('password-confirm')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('password-confirm')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
@@ -258,7 +258,7 @@
               </svg>
             </button>
           </div>
-          <#if messagesPerField.existsError('password-confirm')>
+          <#if messagesPerField?? && messagesPerField.existsError('password-confirm')>
           <span style="font-size:11px; color:#f87171;">${messagesPerField.get('password-confirm')?no_esc}</span>
           </#if>
         </div>

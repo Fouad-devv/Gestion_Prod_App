@@ -22,7 +22,8 @@ services:
 
   # ── Keycloak 26 ──────────────────────────────────────────────────────────────
   keycloak:
-    image: quay.io/keycloak/keycloak:latest
+    build:
+      context: ./keycloak
     restart: unless-stopped
     command: start-dev --import-realm
     environment:
@@ -54,7 +55,8 @@ services:
       - ./backend/.env   # DATABASE_URI, JWT secrets, SMTP…
     environment:
       # Override service-discovery values for the Docker network
-      KEYCLOAK_URL: http://keycloak:8081
+      KEYCLOAK_URL: http://host.docker.internal:8081
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
       KEYCLOAK_REALM: Gestion_du_Production
       KEYCLOAK_CLIENT_ID: ClientGP
       KEYCLOAK_ADMIN_USER: fouad

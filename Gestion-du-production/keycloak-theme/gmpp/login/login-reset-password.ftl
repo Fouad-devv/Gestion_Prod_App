@@ -6,7 +6,7 @@
   <title>GMPP — Mot de passe oublié</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${url.resourcesUrl}/css/login.css">
+  <link rel="stylesheet" href="${url.resourcesPath}/css/login.css">
 </head>
 <body>
 <div class="gmpp-layout">
@@ -139,7 +139,7 @@
               NOM D'UTILISATEUR
             </#if>
           </label>
-          <div class="input-wrapper <#if messagesPerField.existsError('username')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('username')>input-error</#if>">
             <span class="input-icon">
               <#if realm.loginWithEmailAllowed>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -157,7 +157,7 @@
                    id="username"
                    name="username"
                    class="form-input"
-                   value="${(auth.attemptedUsername!'')?html}"
+                   value="${auth.attemptedUsername!''}"
                    placeholder="<#if realm.loginWithEmailAllowed>votre@email.com<#else>Nom d'utilisateur</#if>"
                    autocomplete="<#if realm.loginWithEmailAllowed>email<#else>username</#if>"
                    autofocus

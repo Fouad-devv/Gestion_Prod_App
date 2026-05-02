@@ -6,7 +6,7 @@
   <title>GMPP — Nouveau mot de passe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${url.resourcesUrl}/css/login.css">
+  <link rel="stylesheet" href="${url.resourcesPath}/css/login.css">
 </head>
 <body>
 <div class="gmpp-layout">
@@ -116,7 +116,7 @@
 
         <div class="form-group">
           <label class="form-label" for="password-new">NOUVEAU MOT DE PASSE</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('password-new','password-confirm')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('password-new','password-confirm')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
@@ -145,7 +145,7 @@
 
         <div class="form-group">
           <label class="form-label" for="password-confirm">CONFIRMER LE MOT DE PASSE</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('password-confirm')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('password-confirm')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>

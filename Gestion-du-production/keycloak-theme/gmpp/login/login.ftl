@@ -6,7 +6,7 @@
   <title>GMPP — Connexion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${url.resourcesUrl}/css/login.css">
+  <link rel="stylesheet" href="${url.resourcesPath}/css/login.css">
 </head>
 <body>
 <div class="gmpp-layout">
@@ -114,10 +114,10 @@
 
         <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>/>
 
-        <#if !usernameHidden>
+        <#if !(usernameHidden!false)>
         <div class="form-group">
           <label class="form-label" for="username">NOM D'UTILISATEUR</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('username','password')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('username','password')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -128,7 +128,7 @@
                    id="username"
                    name="username"
                    class="form-input"
-                   value="${(login.username!'')?html}"
+                   value="${login.username!''}"
                    placeholder="Nom d'utilisateur"
                    autocomplete="username"
                    autofocus
@@ -139,7 +139,7 @@
 
         <div class="form-group">
           <label class="form-label" for="password">MOT DE PASSE</label>
-          <div class="input-wrapper <#if messagesPerField.existsError('username','password')>input-error</#if>">
+          <div class="input-wrapper <#if messagesPerField?? && messagesPerField.existsError('username','password')>input-error</#if>">
             <span class="input-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
