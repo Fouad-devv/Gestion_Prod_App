@@ -467,7 +467,24 @@
                                                                 "jsonType.label":  "long"
                                                             }
                                              }
-                                         ]
+                                         ],
+                             "protocolMappers":  [
+                                                     {
+                                                         "protocolMapper":  "oidc-usermodel-property-mapper",
+                                                         "protocol":  "openid-connect",
+                                                         "name":  "username",
+                                                         "consentRequired":  false,
+                                                         "config":  {
+                                                                        "access.token.claim":  "true",
+                                                                        "user.attribute":  "username",
+                                                                        "claim.name":  "preferred_username",
+                                                                        "introspection.token.claim":  "true",
+                                                                        "jsonType.label":  "String",
+                                                                        "id.token.claim":  "true",
+                                                                        "userinfo.token.claim":  "true"
+                                                                    }
+                                                     }
+                                                 ]
                          },
                          {
                              "id":  "00000004-0000-0000-0000-000000000003",
@@ -664,7 +681,20 @@
                                                                 "jsonType.label":  "long"
                                                             }
                                              }
-                                         ]
+                                         ],
+                             "protocolMappers":  [
+                                                     {
+                                                         "protocolMapper":  "oidc-sub-mapper",
+                                                         "protocol":  "openid-connect",
+                                                         "name":  "sub",
+                                                         "consentRequired":  false,
+                                                         "config":  {
+                                                                        "introspection.token.claim":  "true",
+                                                                        "access.token.claim":  "true",
+                                                                        "id.token.claim":  "true"
+                                                                    }
+                                                     }
+                                                 ]
                          },
                          {
                              "id":  "00000004-0000-0000-0000-000000000009",
@@ -769,6 +799,17 @@
                                                                         "id.token.claim":  "true",
                                                                         "userinfo.token.claim":  "true"
                                                                     }
+                                                     },
+                                                     {
+                                                         "protocolMapper":  "oidc-sub-mapper",
+                                                         "protocol":  "openid-connect",
+                                                         "name":  "sub",
+                                                         "consentRequired":  false,
+                                                         "config":  {
+                                                                        "introspection.token.claim":  "true",
+                                                                        "access.token.claim":  "true",
+                                                                        "id.token.claim":  "true"
+                                                                    }
                                                      }
                                                  ],
                              "protocol":  "openid-connect",
@@ -847,7 +888,8 @@
                                                     "roles",
                                                     "profile",
                                                     "email",
-                                                    "openid"
+                                                    "openid",
+                                                    "gmpp-roles"
                                                 ],
                         "optionalClientScopes":  [
                                                      "offline_access",
