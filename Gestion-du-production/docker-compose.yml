@@ -48,10 +48,10 @@ services:
   # ── Node.js / Express API ────────────────────────────────────────────────────
   backend:
     build:
-      context: ./Gestion-du-production/backend
+      context: ./backend
     restart: unless-stopped
     env_file:
-      - ./Gestion-du-production/backend/.env   # DATABASE_URI, JWT secrets, SMTP…
+      - ./backend/.env   # DATABASE_URI, JWT secrets, SMTP…
     environment:
       # Override service-discovery values for the Docker network
       KEYCLOAK_URL: http://keycloak:8081
@@ -72,7 +72,7 @@ services:
   # ── React / Vite frontend (served by nginx) ──────────────────────────────────
   frontend:
     build:
-      context: ./Gestion-du-production/front_end
+      context: ./front_end
       args:
         # Vite env vars are baked in at build time
         VITE_KEYCLOAK_URL: http://localhost:8081
