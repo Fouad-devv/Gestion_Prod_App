@@ -1,91 +1,134 @@
 #!/bin/bash
 
+KCADM="/opt/keycloak/bin/kcadm.sh"
+APP_REALM="Gestion_du_Production"
+APP_USER="admin"
+KC_ADMIN="${KEYCLOAK_ADMIN:-admin}"
+KC_PASS="${KEYCLOAK_ADMIN_PASSWORD:-admin}"
+
 # Start Keycloak in background, forwarding all args (e.g. start-dev --import-realm)
 /opt/keycloak/bin/kc.sh "$@" &
 KC_PID=$!
 
-# start-dev doesn't expose the management port — use the main realm endpoint instead
-echo "[keycloak-init] Waiting for Keycloak to be ready..."
-until curl -sf http://localhost:8080/realms/master > /dev/null 2>&1; do
-  sleep 3
+# ── Wait for Keycloak TCP port to open ───────────────────────────────────────
+echo "[keycloak-init] Waiting for Keycloak to accept connections..."
+until echo >/dev/tcp/localhost/8080 2>/dev/null; do sleep 2; done
+
+# ── Wait until kcadm can authenticate (HTTP fully ready) ─────────────────────
+echo "[keycloak-init] Waiting for Keycloak HTTP to be ready..."
+until $KCADM config credentials \
+  --server http://localhost:8080 \
+  --realm master \
+  --user "$KC_ADMIN" \
+  --password "$KC_PASS" > /dev/null 2>&1; do
+  sleep 5
 done
 echo "[keycloak-init] Keycloak is ready."
 
-# ── Get admin token ──────────────────────────────────────────────────────────
-TOKEN=$(curl -sf -X POST "http://localhost:8080/realms/master/protocol/openid-connect/token" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  --data-urlencode "client_id=admin-cli" \
-  --data-urlencode "grant_type=password" \
-  --data-urlencode "username=${KEYCLOAK_ADMIN:-admin}" \
-  --data-urlencode "password=${KEYCLOAK_ADMIN_PASSWORD:-admin}" \
-  | grep -o '"access_token":"[^"]*"' | cut -d'"' -f4)
+# ── Promote bootstrap admin to permanent account ─────────────────────────────
+ADMIN_ID=$($KCADM get users -r master \
+  --query "username=${KC_ADMIN}" \
+  --query "exact=true" \
+  --fields id 2>/dev/null | grep -oE '"id" : "[a-f0-9-]{36}"' | head -1 | cut -d'"' -f4)
 
-if [ -z "$TOKEN" ]; then
-  echo "[keycloak-init] Could not get admin token — skipping promotion."
-  wait $KC_PID; exit $?
+if [ -n "$ADMIN_ID" ]; then
+  echo '{"attributes":{}}' > /tmp/clear-attrs.json
+  $KCADM update "users/$ADMIN_ID" -r master -f /tmp/clear-attrs.json > /dev/null 2>&1
+  echo "[keycloak-init] Admin '${KC_ADMIN}' promoted to permanent account."
+else
+  echo "[keycloak-init] Admin user not found in master realm — skipping promotion."
 fi
 
-# ── Find the admin user ID ───────────────────────────────────────────────────
-USER_ID=$(curl -sf \
-  "http://localhost:8080/admin/realms/master/users?username=${KEYCLOAK_ADMIN:-admin}&exact=true" \
-  -H "Authorization: Bearer $TOKEN" \
-  | grep -oE '"id":"[a-f0-9-]{36}"' | head -1 | cut -d'"' -f4)
+# ── Register gmpp_role in the Gestion_du_Production user profile ─────────────
+echo "[keycloak-init] Registering gmpp_role in user profile..."
+cat > /tmp/profile.json << 'PROFILE_EOF'
+{
+  "attributes": [
+    {
+      "name": "username",
+      "displayName": "${username}",
+      "validations": {
+        "length": {"min": 3, "max": 255},
+        "username-prohibited-characters": {},
+        "up-username-not-idn-homograph": {}
+      },
+      "permissions": {"view": ["admin","user"], "edit": ["admin","user"]},
+      "multivalued": false
+    },
+    {
+      "name": "email",
+      "displayName": "${email}",
+      "validations": {"email": {}, "length": {"max": 255}},
+      "required": {"roles": ["user"]},
+      "permissions": {"view": ["admin","user"], "edit": ["admin","user"]},
+      "multivalued": false
+    },
+    {
+      "name": "firstName",
+      "displayName": "${firstName}",
+      "validations": {"length": {"max": 255}, "person-name-prohibited-characters": {}},
+      "required": {"roles": ["user"]},
+      "permissions": {"view": ["admin","user"], "edit": ["admin","user"]},
+      "multivalued": false
+    },
+    {
+      "name": "lastName",
+      "displayName": "${lastName}",
+      "validations": {"length": {"max": 255}, "person-name-prohibited-characters": {}},
+      "required": {"roles": ["user"]},
+      "permissions": {"view": ["admin","user"], "edit": ["admin","user"]},
+      "multivalued": false
+    },
+    {
+      "name": "gmpp_role",
+      "displayName": "GMPP Role",
+      "validations": {},
+      "permissions": {"view": ["admin","user"], "edit": ["admin","user"]},
+      "multivalued": false
+    }
+  ],
+  "groups": [
+    {
+      "name": "user-metadata",
+      "displayHeader": "User metadata",
+      "displayDescription": "Attributes, which refer to user metadata"
+    }
+  ]
+}
+PROFILE_EOF
 
-if [ -z "$USER_ID" ]; then
-  echo "[keycloak-init] Admin user not found — skipping promotion."
-  wait $KC_PID; exit $?
-fi
+PROFILE_HTTP=$($KCADM update users/profile -r "$APP_REALM" -f /tmp/profile.json 2>&1)
+echo "[keycloak-init] User profile updated (result: ${PROFILE_HTTP:-ok})."
 
-echo "[keycloak-init] Found user ID: $USER_ID"
+# ── Assign admin role to app admin user ──────────────────────────────────────
+$KCADM add-roles -r "$APP_REALM" --uusername "$APP_USER" --rolename admin > /dev/null 2>&1
+echo "[keycloak-init] Admin role assigned to '${APP_USER}'."
 
-# ── Fetch the full user JSON ─────────────────────────────────────────────────
-USER_DATA=$(curl -sf "http://localhost:8080/admin/realms/master/users/$USER_ID" \
-  -H "Authorization: Bearer $TOKEN")
+# ── Set gmpp_role attribute on app admin user ─────────────────────────────────
+APP_ADMIN_ID=$($KCADM get users -r "$APP_REALM" \
+  --query "username=${APP_USER}" \
+  --query "exact=true" \
+  --fields id 2>/dev/null | grep -oE '"id" : "[a-f0-9-]{36}"' | head -1 | cut -d'"' -f4)
 
-# ── Clear the bootstrapAdmin attribute (what marks the account as temporary) ─
-# sed replaces "attributes":{"bootstrapAdmin":["true"]} with "attributes":{}
-UPDATED=$(printf '%s' "$USER_DATA" | sed 's/"attributes":{[^}]*}/"attributes":{}/')
-
-# ── PUT the cleaned user representation back ─────────────────────────────────
-HTTP=$(curl -s -o /dev/null -w "%{http_code}" -X PUT \
-  "http://localhost:8080/admin/realms/master/users/$USER_ID" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d "$UPDATED")
-
-echo "[keycloak-init] Admin '${KEYCLOAK_ADMIN:-admin}' promoted to permanent account (HTTP $HTTP)."
-
-# ── Ensure app admin user has the admin role in Gestion_du_Production ────────
-APP_REALM="Gestion_du_Production"
-APP_USER="admin"
-
-APP_USER_ID=$(curl -sf \
-  "http://localhost:8080/admin/realms/${APP_REALM}/users?username=${APP_USER}&exact=true" \
-  -H "Authorization: Bearer $TOKEN" \
-  | grep -oE '"id":"[a-f0-9-]{36}"' | head -1 | cut -d'"' -f4)
-
-if [ -n "$APP_USER_ID" ]; then
-  ROLE_ID=$(curl -sf \
-    "http://localhost:8080/admin/realms/${APP_REALM}/roles/admin" \
-    -H "Authorization: Bearer $TOKEN" \
-    | grep -oE '"id":"[a-f0-9-]{36}"' | head -1 | cut -d'"' -f4)
-
-  if [ -n "$ROLE_ID" ]; then
-    HR=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-      "http://localhost:8080/admin/realms/${APP_REALM}/users/${APP_USER_ID}/role-mappings/realm" \
-      -H "Authorization: Bearer $TOKEN" \
-      -H "Content-Type: application/json" \
-      -d "[{\"id\":\"${ROLE_ID}\",\"name\":\"admin\"}]")
-    echo "[keycloak-init] App admin role assigned to '${APP_USER}' (HTTP $HR)."
-  fi
-
-  # ── Set gmpp_role attribute (used by token claim mapper in KC 26) ────────────
-  ATTR_HR=$(curl -s -o /dev/null -w "%{http_code}" -X PUT \
-    "http://localhost:8080/admin/realms/${APP_REALM}/users/${APP_USER_ID}" \
-    -H "Authorization: Bearer $TOKEN" \
-    -H "Content-Type: application/json" \
-    -d "{\"username\":\"${APP_USER}\",\"email\":\"admin@gmpp.local\",\"firstName\":\"Admin\",\"lastName\":\"GMPP\",\"enabled\":true,\"emailVerified\":true,\"requiredActions\":[],\"attributes\":{\"gmpp_role\":[\"admin\"]}}")
-  echo "[keycloak-init] gmpp_role attribute set on '${APP_USER}' (HTTP $ATTR_HR)."
+if [ -n "$APP_ADMIN_ID" ]; then
+  cat > /tmp/set-gmpp-role.json << ATTR_EOF
+{
+  "username": "${APP_USER}",
+  "email": "admin@gmpp.local",
+  "firstName": "Admin",
+  "lastName": "GMPP",
+  "enabled": true,
+  "emailVerified": true,
+  "requiredActions": [],
+  "attributes": {
+    "gmpp_role": ["admin"]
+  }
+}
+ATTR_EOF
+  $KCADM update "users/$APP_ADMIN_ID" -r "$APP_REALM" -f /tmp/set-gmpp-role.json > /dev/null 2>&1
+  echo "[keycloak-init] gmpp_role attribute set on '${APP_USER}'."
+else
+  echo "[keycloak-init] App user '${APP_USER}' not found — skipping attribute set."
 fi
 
 wait $KC_PID

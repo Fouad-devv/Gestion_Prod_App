@@ -11,7 +11,8 @@
  */
 import axios from 'axios';
 
-const KC_URL = process.env.KEYCLOAK_URL   || 'http://localhost:8081';
+// Use internal URL for server-to-server admin API calls (avoids host.docker.internal issues)
+const KC_URL = process.env.KEYCLOAK_INTERNAL_URL || process.env.KEYCLOAK_URL || 'http://localhost:8081';
 const REALM  = process.env.KEYCLOAK_REALM || 'Gestion_du_Production';
 
 const ADMIN_BASE  = `${KC_URL}/admin/realms/${REALM}`;

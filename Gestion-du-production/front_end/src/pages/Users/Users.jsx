@@ -184,7 +184,9 @@ export default function Users() {
   );
 
   // ── guard ────────────────────────────────────────────────────────────────
-  if (!keycloak.hasRealmRole("admin")) {
+  const tp = keycloak?.tokenParsed || {};
+  const isAdmin = tp.gmpp_role === "admin" || keycloak.hasRealmRole("admin");
+  if (!isAdmin) {
     return (
       <div className="flex items-center justify-center h-64 text-zinc-500">
         Accès réservé aux administrateurs.
