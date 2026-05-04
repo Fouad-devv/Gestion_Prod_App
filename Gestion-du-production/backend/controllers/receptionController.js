@@ -160,10 +160,31 @@ export const creerLivraison = async (req, res) => {
 export const getLivraisons = async (req, res) => {
   try {
     const livraisons = await Livraison.find()
-      .populate('commande', 'numero client')
+      .populate('commande', 'numero client montant_total')
+      .populate('lignes.article', 'code libelle unite')
       .sort({ createdAt: -1 });
     res.json({ success: true, data: livraisons });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// PATCH /api/livraisons/:id/statut
+export const updateLivraisonStatut = async (req, res) => {
+  try {
+    const { statut } = req.body;
+    const allowed = ['prepare', 'expedie', 'livre', 'retourne'];
+    if (!allowed.includes(statut)) {
+      return res.status(400).json({ success: false, message: `Statut invalide: ${statut}` });
+    }
+    const liv = await Livraison.findByIdAndUpdate(
+      req.params.id,
+      { statut },
+      { new: true }
+    ).populate('commande', 'numero client');
+    if (!liv) return res.status(404).json({ success: false, message: 'Livraison non trouvée' });
+    res.json({ success: true, data: liv });
+  } catch (err) {
+    res.status(400).json({ success: false, message: err.message });
   }
 };

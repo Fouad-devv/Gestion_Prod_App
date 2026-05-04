@@ -1,8 +1,9 @@
 import jwt from 'jsonwebtoken';
 
-// Use internal Docker network URL for key fetching, falling back to KEYCLOAK_URL for local dev
-const KC_URL   = process.env.KEYCLOAK_INTERNAL_URL || process.env.KEYCLOAK_URL;
-const KC_REALM = process.env.KEYCLOAK_REALM;
+// Env vars read at module load time (before dotenv.config in app.js) — must have fallbacks.
+// Docker sets these via docker-compose env; locally they come from .env after dotenv runs.
+const KC_URL   = process.env.KEYCLOAK_INTERNAL_URL || process.env.KEYCLOAK_URL || 'http://localhost:8081';
+const KC_REALM = process.env.KEYCLOAK_REALM || 'Gestion_du_Production';
 
 let cachedCert   = null;
 let certFetchedAt = 0;

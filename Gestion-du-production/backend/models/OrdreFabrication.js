@@ -56,23 +56,23 @@ ordreFabricationSchema.virtual('taux_avancement').get(function () {
   return Math.round((this.quantite_realisee / this.quantite_lancee) * 100);
 });
 
-// Auto-numero
+// Auto-numero + capture isNew before Mongoose clears it
 ordreFabricationSchema.pre('save', async function () {
+  this._wasNew = this.isNew;
   if (!this.numero) {
     const count = await mongoose.model('OrdreFabrication').countDocuments();
     this.numero = `OF-${new Date().getFullYear()}-${String(count + 1).padStart(5, '0')}`;
   }
 });
 
-// Post-save hook: lazy import to avoid circular dependency
+// Post-save hook: generate OA only when OF is first created, never on status updates
 ordreFabricationSchema.post('save', async function () {
+  if (!this._wasNew) return;
   try {
-    // dynamic import
     const { generateOAForOF } = await import('../services/mrpServices.js');
-    const oa = await generateOAForOF(this._id);
-
-    if (oa) {
-      console.log(`✅ OA créé automatiquement pour OF ${this.numero}, quantité: ${oa.quantite_commandee}`);
+    const oas = await generateOAForOF(this._id);
+    if (oas && oas.length > 0) {
+      console.log(`✅ ${oas.length} OA créé(s) automatiquement pour OF ${this.numero}`);
     } else {
       console.log(`📦 Stock suffisant pour OF ${this.numero}, aucun OA nécessaire`);
     }

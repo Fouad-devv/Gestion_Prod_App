@@ -16,23 +16,20 @@ export default function Articles() {
   const axiosPrivate = useAxiosPrivate();
   const { keycloak, initialized } = useKeycloak();
 
+  const EMPTY_FORM = {
+    code: "", libelle: "", type: "PF", unite: "U",
+    delai_approvisionnement: 0, stock_securite: 0,
+    stock_minimum: 0, lot_minimum: 1,
+    cout_unitaire: 0, fournisseur_principal: "",
+  };
+
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(false);
+  const [editTarget, setEditTarget] = useState(null); // null = create
   const [filter, setFilter] = useState("");
 
-  const [form, setForm] = useState({
-    code: "",
-    libelle: "",
-    type: "PF",
-    unite: "U",
-    delai_approvisionnement: 0,
-    stock_securite: 0,
-    stock_minimum: 0,
-    lot_minimum: 1,
-    cout_unitaire: 0,
-    fournisseur_principal: "",
-  });
+  const [form, setForm] = useState({ ...EMPTY_FORM });
 
   // 🔹 Fetch Articles
   const fetchArticles = async () => {
@@ -56,29 +53,42 @@ export default function Articles() {
     fetchArticles();
   }, [initialized, keycloak.authenticated]);
 
-  // 🔹 Submit new article
+  const openCreate = () => {
+    setEditTarget(null);
+    setForm({ ...EMPTY_FORM });
+    setModal(true);
+  };
+
+  const openEdit = (a) => {
+    setEditTarget(a);
+    setForm({
+      code: a.code,
+      libelle: a.libelle,
+      type: a.type,
+      unite: a.unite,
+      delai_approvisionnement: a.delai_approvisionnement ?? 0,
+      stock_securite: a.stock_securite ?? 0,
+      stock_minimum: a.stock_minimum ?? 0,
+      lot_minimum: a.lot_minimum ?? 1,
+      cout_unitaire: a.cout_unitaire ?? 0,
+      fournisseur_principal: a.fournisseur_principal ?? "",
+    });
+    setModal(true);
+  };
+
+  // 🔹 Submit create or update
   const submit = async () => {
-    if (!form.code || !form.libelle) {
-      return alert("Code et libellé obligatoires");
-    }
+    if (!form.code || !form.libelle) return alert("Code et libellé obligatoires");
+    if ((form.lot_minimum ?? 1) < 1) return alert("Le lot minimum doit être ≥ 1");
 
     try {
-      await axiosPrivate.post("/api/articles", form);
+      if (editTarget) {
+        await axiosPrivate.put(`/api/articles/${editTarget._id}`, form);
+      } else {
+        await axiosPrivate.post("/api/articles", form);
+      }
       await fetchArticles();
       setModal(false);
-
-      setForm({
-        code: "",
-        libelle: "",
-        type: "PF",
-        unite: "U",
-        delai_approvisionnement: 0,
-        stock_securite: 0,
-        stock_minimum: 0,
-        lot_minimum: 1,
-        cout_unitaire: 0,
-        fournisseur_principal: "",
-      });
     } catch (err) {
       console.error(err);
       alert(err.response?.data?.message || err.message);
@@ -114,7 +124,7 @@ export default function Articles() {
         title="Articles"
         subtitle="Matières premières, semi-finis et produits finis"
         action={
-          <Btn onClick={() => setModal(true)}>
+          <Btn onClick={openCreate}>
             <Icon d={Icons.plus} size={14} /> Nouvel article
           </Btn>
         }
@@ -157,6 +167,13 @@ export default function Articles() {
               render: (r) => fmt.num(r.stock_minimum),
             },
             {
+              key: "lot_minimum",
+              label: "Lot",
+              render: (r) => (
+                <span className="font-mono text-emerald-400 font-semibold">{r.lot_minimum ?? 1}</span>
+              ),
+            },
+            {
               key: "cout_unitaire",
               label: "Coût",
               render: (r) => fmt.euro(r.cout_unitaire),
@@ -180,13 +197,18 @@ export default function Articles() {
           ]}
           rows={rows}
           onAction={(r) => (
-            <Btn
-              variant={r.actif ? "danger" : "success"}
-              size="xs"
-              onClick={() => toggleActif(r._id, r.actif)}
-            >
-              {r.actif ? "Désactiver" : "Activer"}
-            </Btn>
+            <div className="flex gap-1">
+              <Btn variant="secondary" size="xs" onClick={() => openEdit(r)}>
+                Modifier
+              </Btn>
+              <Btn
+                variant={r.actif ? "danger" : "success"}
+                size="xs"
+                onClick={() => toggleActif(r._id, r.actif)}
+              >
+                {r.actif ? "Désactiver" : "Activer"}
+              </Btn>
+            </div>
           )}
         />
       </Card>
@@ -196,13 +218,14 @@ export default function Articles() {
       {/* MODAL */}
       <Modal
         open={modal}
-        title="Nouvel article"
+        title={editTarget ? `Modifier — ${editTarget.code}` : "Nouvel article"}
         onClose={() => setModal(false)}
       >
         <div className="grid grid-cols-2 gap-3">
           <Input
             label="Code"
             value={form.code}
+            readOnly={!!editTarget}
             onChange={(e) =>
               setForm({ ...form, code: e.target.value.toUpperCase() })
             }
@@ -317,7 +340,7 @@ export default function Articles() {
         </div>
 
         <Btn onClick={submit} className="mt-4">
-          Ajouter
+          {editTarget ? "Enregistrer" : "Ajouter"}
         </Btn>
       </Modal>
     </div>

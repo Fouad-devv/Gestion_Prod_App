@@ -42,6 +42,12 @@ export async function generateOAForOF(ofId) {
   const of = await OrdreFabrication.findById(ofId).populate('article').lean();
   if (!of) throw new Error('OF introuvable');
 
+  // Never generate OA for a finished or cancelled OF — production is done
+  if (of.statut === 'termine' || of.statut === 'annule') {
+    console.log(`[MRP] OF ${of.numero} est "${of.statut}" — génération OA ignorée`);
+    return null;
+  }
+
   // Recursively explode BOM starting from the PF article
   const mpLeaves = await exploserBOM(of.article._id, of.quantite_lancee);
   if (!mpLeaves.length) {
@@ -76,12 +82,18 @@ export async function generateOAForOF(ofId) {
     const artId = article._id.toString();
     const stock = stockMap[artId];
     const qteNette = stock ? (stock.quantite_disponible - stock.quantite_reservee) : 0;
-    const neededQty = Math.max(0, quantite - qteNette);
+    const ss = article.stock_securite || 0;
+    // Order enough to cover the production need AND keep safety stock intact
+    const rawNeeded = Math.max(0, quantite + ss - qteNette);
 
-    if (neededQty <= 0) {
-      console.log(`  ✓ ${article.code}: stock suffisant (${qteNette}), pas d'OA`);
+    if (rawNeeded <= 0) {
+      console.log(`  ✓ ${article.code}: stock suffisant (dispo=${qteNette}, besoin=${quantite.toFixed(2)}, SS=${ss}), pas d'OA`);
       continue;
     }
+
+    // Round up to nearest lot multiple
+    const lot = Math.max(article.lot_minimum || 1, 1);
+    const neededQty = Math.ceil(rawNeeded / lot) * lot;
 
     const delaiJours = article.delai_approvisionnement || 0;
     const base = of.date_lancement ? new Date(of.date_lancement) : new Date();

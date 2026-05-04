@@ -6,6 +6,7 @@ import { Spinner } from "../../components/ui/Spinner";
 import { Badge } from "../../components/ui/Badge";
 import { Btn, Select } from "../../components/ui/Form";
 import { useKeycloak } from "@react-keycloak/web";
+import MrpAnalyse from "./MrpAnalyse";
 
 const EDITABLE_ROWS = [
   { key: "besoin_brut",       label: "Besoin brut",      color: "text-sky-400",    editable: true },
@@ -19,6 +20,7 @@ export default function PDP() {
   const axiosPrivate = useAxiosPrivate();
   const { keycloak, initialized } = useKeycloak();
 
+  const [tab, setTab] = useState("pdp"); // "pdp" | "mrp"
   const [annee, setAnnee] = useState(new Date().getFullYear());
   const [data, setData] = useState([]);
   const [articles, setArticles] = useState([]);
@@ -166,18 +168,45 @@ export default function PDP() {
     <div className="space-y-4">
       <PageHeader
         title="Plan Directeur de Production (PDP)"
-        subtitle="Planification hebdomadaire — cliquer une cellule éditable pour modifier"
+        subtitle="Planification hebdomadaire et analyse MRP/CBN"
         action={
-          <div className="flex gap-2">
-            <Select value={annee} onChange={e => setAnnee(+e.target.value)}>
-              {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
-            </Select>
-            <Btn onClick={() => setCreateModal(true)}>+ Nouveau PDP</Btn>
-          </div>
+          tab === "pdp" ? (
+            <div className="flex gap-2">
+              <Select value={annee} onChange={e => setAnnee(+e.target.value)}>
+                {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
+              </Select>
+              <Btn onClick={() => setCreateModal(true)}>+ Nouveau PDP</Btn>
+            </div>
+          ) : null
         }
       />
 
-      {loading ? <Spinner /> : (
+      {/* ── Tab toggle ── */}
+      <div className="flex gap-1 border-b border-zinc-800 pb-0">
+        {[
+          { id: "pdp", label: "Vue Hebdomadaire" },
+          { id: "mrp", label: "Analyse MRP / CBN" },
+        ].map(t => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-4 py-2 text-sm font-medium rounded-t transition-colors ${
+              tab === t.id
+                ? "bg-zinc-800 text-amber-400 border border-zinc-700 border-b-zinc-800 -mb-px"
+                : "text-zinc-500 hover:text-zinc-300"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ── MRP Tab ── */}
+      {tab === "mrp" && <MrpAnalyse pfArticles={articles} />}
+
+      {/* ── PDP Tab ── */}
+      {tab === "pdp" && loading && <Spinner />}
+      {tab === "pdp" && !loading && (
         <>
           {data.length === 0 && (
             <Card className="p-10 text-center text-zinc-600">

@@ -14,6 +14,7 @@ import OrdresAchat from "../pages/Ordre-ach/OrdreAch";
 import SuiviFabrication from "../pages/suiviFab/SuiviFab";
 import Commandes from "../pages/Commandes/Commande";
 import Receptions from "../pages/Reception/Reception";
+import Livraisons from "../pages/Livraisons/Livraisons";
 import Stocks from "../pages/Stock/Stock";
 import Reporting from "../pages/Reporting/Reporting";
 import Comptabilite from "../pages/COMPTABILITE/Comptabilite";
@@ -50,8 +51,9 @@ export const NAV_SECTIONS = [
       { id: "of", label: "Ordres de Fabrication", icon: "of" },
       { id: "oa", label: "Ordres d'Achat", icon: "oa" },
       { id: "suivi", label: "Suivi Fabrication", icon: "suivi" },
-      { id: "commandes", label: "Commandes", icon: "commandes" },
+      { id: "commandes",  label: "Commandes",  icon: "commandes" },
       { id: "receptions", label: "Réceptions", icon: "reception" },
+      { id: "livraisons", label: "Livraisons", icon: "livraison" },
     ],
   },
   {
@@ -86,6 +88,7 @@ export const PAGES = {
   suivi:        <SuiviFabrication />,
   commandes:    <Commandes />,
   receptions:   <Receptions />,
+  livraisons:   <Livraisons />,
   stocks:       <Stocks />,
   reporting:    <Reporting />,
   comptabilite: <Comptabilite />,
