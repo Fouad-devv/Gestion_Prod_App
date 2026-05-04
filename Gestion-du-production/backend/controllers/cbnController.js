@@ -125,7 +125,11 @@ export const lancerCBN = async (req, res) => {
           .reduce((sum, oa) => sum + (oa.quantite_commandee - oa.quantite_recue), 0);
 
         stockCourant += entreesOf + entreesOa;
-        const besoinNet = Math.max(0, besoinBrut - stockCourant);
+
+        const ss = article.stock_securite || 0;
+        // Order enough to cover demand AND keep safety stock intact after delivery
+        const besoinNet = Math.max(0, besoinBrut + ss - stockCourant);
+        // Consume demand from stock (can temporarily go below SS — the OF/OA will replenish)
         stockCourant = Math.max(0, stockCourant - besoinBrut);
 
         let typeOrdre = 'aucun';
@@ -152,8 +156,6 @@ export const lancerCBN = async (req, res) => {
               cbn_run_id: run_id,
             });
             await newOF.save();
-            // Register this OF so subsequent weeks count its quantity in stock projection
-            pendingOFs.push({ date_fin_prevue: dateFinPrevue, quantite_lancee: quantiteProposee, quantite_realisee: 0 });
             ofGeneres++;
           } else {
             typeOrdre = 'OA';
@@ -173,6 +175,11 @@ export const lancerCBN = async (req, res) => {
             await newOA.save();
             oaGeneres++;
           }
+
+          // The planned order arrives this week — add to current stock projection
+          // so subsequent weeks carry forward the correct ending stock
+          stockCourant += quantiteProposee;
+          pendingOFs.push({ date_fin_prevue: dateFinPrevue, quantite_lancee: quantiteProposee, quantite_realisee: 0 });
         }
 
         semainesResultats.push({

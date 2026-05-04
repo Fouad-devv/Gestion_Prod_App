@@ -44,17 +44,19 @@ export const creerReception = async (req, res) => {
       session,
     });
 
-    // Accounting entry
+    // Accounting entry — double-entry: debit stock MP (3101), credit fournisseurs (4011)
+    const montantReception = quantite_recue * (oa.prix_unitaire || 0);
     const ecriture = new EcritureComptable({
       type: 'entree_stock',
       source: 'reception',
       source_ref: reception.numero,
       article: oa.article,
       quantite: quantite_recue,
-      montant_debit: quantite_recue * (oa.prix_unitaire || 0),
+      montant_debit:  montantReception,
+      montant_credit: montantReception,
       compte_debit: '3101',
       compte_credit: '4011',
-      libelle: `Réception ${reception.numero} - OA ${oa.numero}`,
+      libelle: `Réception ${reception.numero} — OA ${oa.numero}`,
       cree_par: req.userId,
     });
     await ecriture.save({ session });
@@ -135,14 +137,16 @@ export const creerLivraison = async (req, res) => {
       return s + l.quantite_livree * (cmdLigne?.prix_unitaire || 0);
     }, 0);
 
+    // Accounting entry — double-entry: debit clients (4111), credit ventes PF (7001)
     await new EcritureComptable({
       type: 'vente',
       source: 'livraison',
       source_ref: livraison.numero,
-      montant_debit: montantTotal,
+      montant_debit:  montantTotal,
+      montant_credit: montantTotal,
       compte_debit: '4111',
       compte_credit: '7001',
-      libelle: `Livraison ${livraison.numero} - CMD ${cmd.numero}`,
+      libelle: `Livraison ${livraison.numero} — CMD ${cmd.numero}`,
       cree_par: req.userId,
     }).save({ session });
 
