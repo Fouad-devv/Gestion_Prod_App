@@ -5,11 +5,12 @@ export function Table({ columns, rows, onAction }) {
     <div className="overflow-x-auto w-full">
       <table className="w-full text-sm min-w-max">
         <thead>
-          <tr className="border-b border-zinc-800">
+          <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
             {columns.map(col => (
               <th
                 key={col.key}
-                className="px-4 py-3 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wider whitespace-nowrap"
+                className="px-4 py-3 text-left whitespace-nowrap"
+                style={{ fontSize: 10, fontWeight: 600, color: "#475569", letterSpacing: "0.08em", textTransform: "uppercase" }}
               >
                 {col.label}
               </th>
@@ -21,7 +22,9 @@ export function Table({ columns, rows, onAction }) {
           {safeRows.map((row, i) => (
             <tr
               key={row._id ?? i}
-              className="border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors"
+              style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", transition: "background 0.15s" }}
+              onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.025)"}
+              onMouseLeave={e => e.currentTarget.style.background = "transparent"}
             >
               {columns.map(col => (
                 <td key={col.key} className="px-4 py-3 text-zinc-300">
@@ -39,9 +42,13 @@ export function Table({ columns, rows, onAction }) {
             <tr>
               <td
                 colSpan={columns.length + (onAction ? 1 : 0)}
-                className="px-4 py-8 text-center text-zinc-600"
+                className="px-4 text-center"
+                style={{ padding: "48px 16px", color: "#334155", fontSize: 13 }}
               >
-                Aucune donnée
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontSize: 28, opacity: 0.4 }}>⊘</span>
+                  <span>Aucune donnée à afficher</span>
+                </div>
               </td>
             </tr>
           )}
