@@ -202,7 +202,7 @@ export default function OFs() {
             ))}
           </Select>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Quantité lancée *"
               type="number"
@@ -220,7 +220,7 @@ export default function OFs() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Date lancement *"
               type="date"
@@ -257,7 +257,7 @@ export default function OFs() {
       {detailModal && (
         <Modal open={!!detailModal} title={`OF — ${detailModal.numero}`} onClose={() => setDetailModal(null)}>
           <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><span className="text-zinc-500">Article :</span> <span className="text-zinc-200">{detailModal.article?.libelle}</span></div>
               <div><span className="text-zinc-500">Statut :</span> <Badge label={detailModal.statut} /></div>
               <div><span className="text-zinc-500">Qté lancée :</span> <span className="font-mono">{detailModal.quantite_lancee}</span></div>

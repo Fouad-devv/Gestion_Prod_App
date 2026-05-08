@@ -134,7 +134,7 @@ export default function OrdresAchat() {
       />
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
           { label: "Total OA affichés", value: rows.length, color: "text-zinc-200" },
           { label: "En attente / confirmés", value: totalEnAttente, color: "text-amber-400" },
@@ -216,14 +216,14 @@ export default function OrdresAchat() {
 
           <div>
             <p className="text-xs text-zinc-400 font-medium mb-2">Fournisseur</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <Input label="Nom fournisseur *" value={form.fournisseur_nom} onChange={e => setForm(f => ({ ...f, fournisseur_nom: e.target.value }))} />
               <Input label="Code fournisseur" value={form.fournisseur_code} onChange={e => setForm(f => ({ ...f, fournisseur_code: e.target.value }))} />
               <Input label="Contact" value={form.fournisseur_contact} onChange={e => setForm(f => ({ ...f, fournisseur_contact: e.target.value }))} />
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input
               label="Quantité commandée *"
               type="number"
@@ -265,7 +265,7 @@ export default function OrdresAchat() {
       {detailModal && (
         <Modal open={!!detailModal} title={`OA — ${detailModal.numero}`} onClose={() => setDetailModal(null)}>
           <div className="space-y-3 text-sm">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><span className="text-zinc-500">Article :</span> <span>{detailModal.article?.code} — {detailModal.article?.libelle}</span></div>
               <div><span className="text-zinc-500">Statut :</span> <Badge label={detailModal.statut} /></div>
               <div><span className="text-zinc-500">Fournisseur :</span> <span>{detailModal.fournisseur?.nom}</span></div>

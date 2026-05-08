@@ -282,7 +282,7 @@ export default function Users() {
         onClose={() => setModal(false)}
       >
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Prénom" value={form.firstName} onChange={e => setField("firstName", e.target.value)} />
             <Input label="Nom" value={form.lastName} onChange={e => setField("lastName", e.target.value)} />
           </div>

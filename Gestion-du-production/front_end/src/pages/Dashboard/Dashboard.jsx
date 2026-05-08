@@ -324,6 +324,14 @@ export default function Dashboard() {
         .db-kpi{animation:dbSlideUp 0.55s cubic-bezier(0.22,1,0.36,1) both}
         .db-kpi:nth-child(1){animation-delay:0.04s}.db-kpi:nth-child(2){animation-delay:0.1s}
         .db-kpi:nth-child(3){animation-delay:0.16s}.db-kpi:nth-child(4){animation-delay:0.22s}
+        .db-grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+        .db-grid-trend{display:grid;grid-template-columns:1fr;gap:14px}
+        .db-grid-2{display:grid;grid-template-columns:1fr;gap:14px}
+        @media(min-width:640px){
+          .db-grid-4{grid-template-columns:repeat(4,1fr)}
+          .db-grid-trend{grid-template-columns:1fr 310px}
+          .db-grid-2{grid-template-columns:1fr 1fr}
+        }
       `}</style>
 
       {/* ── Header ── */}
@@ -341,7 +349,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── KPI Cards ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+      <div className="db-grid-4">
         {[
           { label: "OF en cours",         value: data?.of_en_cours,        icon: "of",        color: "#a78bfa", delay: 0 },
           { label: "OA en attente",        value: data?.oa_en_attente,      icon: "oa",        color: "#f59e0b", delay: 100 },
@@ -356,7 +364,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Production trend + Taux de service ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 310px", gap: 14 }}>
+      <div className="db-grid-trend">
         <Section title="Activité de production" sub="Tendance 12 semaines — OF actifs"
           action={<span style={{ fontSize: 11, fontFamily: "monospace", color: "#334155" }}>S17 → S28</span>}>
           <LineChart values={weeklyTrend} color="#a78bfa" id="prod" h={110} delay={400} />
@@ -389,7 +397,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Charges + Alertes ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+      <div className="db-grid-2">
         <Section title="Charge des ressources" sub="Capacité hebdomadaire">
           {charges.length === 0 ? (
             <p style={{ fontSize: 13, color: "#334155", padding: "24px 0", textAlign: "center" }}>Aucune donnée de charge</p>

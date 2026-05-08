@@ -157,7 +157,7 @@ export default function Ressources() {
       </Card>
 
       <Modal open={modal} title="Nouvelle ressource" onClose={() => setModal(false)}>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Code"
             value={form.code}
@@ -174,7 +174,7 @@ export default function Ressources() {
             <option value="poste">Poste</option>
             <option value="main_oeuvre">Main d'œuvre</option>
           </Select>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Input
               label="Libellé"
               value={form.libelle}

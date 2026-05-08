@@ -123,7 +123,7 @@ export default function Reporting() {
         {charges.length === 0 ? (
           <p style={{ fontSize: 13, color: "#334155", textAlign: "center", padding: "20px 0" }}>Aucune donnée de charge</p>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 20 }}>
             {charges.map((r, i) => {
               const pct = r.taux_charge ?? 0;
               const color = pct > 100 ? "#f87171" : pct > 80 ? "#f59e0b" : "#34d399";

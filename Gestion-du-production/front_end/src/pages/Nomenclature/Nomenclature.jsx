@@ -213,7 +213,7 @@ export default function Nomenclatures() {
       >
         <div className="space-y-4">
           {/* Parent */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Select
               label="Article parent (PF/SF) *"
               value={formParent}
@@ -240,7 +240,8 @@ export default function Nomenclatures() {
             </div>
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {formComposants.map((c, i) => (
-                <div key={i} className="grid grid-cols-12 gap-2 items-end p-2 bg-zinc-800/50 rounded-lg">
+                <div key={i} className="overflow-x-auto">
+                <div className="grid grid-cols-12 gap-2 items-end p-2 bg-zinc-800/50 rounded-lg min-w-[520px]">
                   <div className="col-span-4">
                     <Select label={i === 0 ? "Article *" : ""} value={c.article} onChange={e => updateComposant(i, "article", e.target.value)}>
                       <option value="">-- Article --</option>
@@ -268,6 +269,7 @@ export default function Nomenclatures() {
                       <button onClick={() => removeComposant(i)} className="text-red-400 hover:text-red-300 text-xl leading-none">×</button>
                     )}
                   </div>
+                </div>
                 </div>
               ))}
             </div>

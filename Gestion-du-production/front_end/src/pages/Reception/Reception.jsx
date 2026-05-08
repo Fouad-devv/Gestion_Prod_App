@@ -169,7 +169,7 @@ export default function Receptions() {
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input
               label="Qté reçue *"
               type="number"
@@ -195,7 +195,7 @@ export default function Receptions() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Date réception"
               type="date"
@@ -213,7 +213,7 @@ export default function Receptions() {
           {/* Quality control */}
           <div>
             <p className="text-xs font-medium text-zinc-400 mb-2">Contrôle Qualité</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
                 label="Statut QC"
                 value={form.controle_qualite.statut}

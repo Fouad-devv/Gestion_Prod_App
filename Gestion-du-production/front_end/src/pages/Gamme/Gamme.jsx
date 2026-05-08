@@ -266,7 +266,8 @@ export default function Gammes() {
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {formOps.map((op, i) => (
                 <div key={i} className="p-2 bg-zinc-800/50 rounded-lg space-y-2">
-                  <div className="grid grid-cols-12 gap-2 items-end">
+                  <div className="overflow-x-auto">
+                  <div className="grid grid-cols-12 gap-2 items-end min-w-[420px]">
                     <div className="col-span-1">
                       <Input label={i === 0 ? "Ordre" : ""} type="number" min="1" step="10" value={op.ordre} onChange={e => updateOp(i, "ordre", e.target.value)} />
                     </div>
@@ -287,7 +288,8 @@ export default function Gammes() {
                       )}
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <Input label="Temps prépa. (h)" type="number" min="0" step="0.25" value={op.temps_preparation} onChange={e => updateOp(i, "temps_preparation", e.target.value)} />
                     <Input label="Temps unitaire (h)" type="number" min="0" step="0.25" value={op.temps_unitaire} onChange={e => updateOp(i, "temps_unitaire", e.target.value)} />
                     <Input label="Temps attente (h)" type="number" min="0" step="0.25" value={op.temps_attente} onChange={e => updateOp(i, "temps_attente", e.target.value)} />

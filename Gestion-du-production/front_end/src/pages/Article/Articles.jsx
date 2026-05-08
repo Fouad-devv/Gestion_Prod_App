@@ -221,7 +221,7 @@ export default function Articles() {
         title={editTarget ? `Modifier — ${editTarget.code}` : "Nouvel article"}
         onClose={() => setModal(false)}
       >
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Code"
             value={form.code}
@@ -255,7 +255,7 @@ export default function Articles() {
             <option value="L">L — Litre</option>
           </Select>
 
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Input
               label="Libellé"
               value={form.libelle}
@@ -325,7 +325,7 @@ export default function Articles() {
             }
           />
 
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Input
               label="Fournisseur principal"
               value={form.fournisseur_principal}

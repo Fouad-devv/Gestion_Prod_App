@@ -257,13 +257,13 @@ export default function Commandes() {
         <div className="space-y-4">
           <div>
             <p className="text-xs text-zinc-400 font-medium uppercase tracking-wide mb-2">Informations client</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <Input label="Nom client *" value={client.nom} onChange={e => setClient({ ...client, nom: e.target.value })} />
               <Input label="Code client" value={client.code} onChange={e => setClient({ ...client, code: e.target.value })} />
               <Input label="Contact" value={client.contact} onChange={e => setClient({ ...client, contact: e.target.value })} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <Input label="Date commande" type="date" value={dateCmde} onChange={e => setDateCmde(e.target.value)} />
             <Input label="Livraison souhaitée (globale)" type="date" value={dateLivSouhaitee} onChange={e => setDateLivSouhaitee(e.target.value)} />
           </div>
@@ -274,23 +274,23 @@ export default function Commandes() {
             </div>
             <div className="space-y-2">
               {lignes.map((l, i) => (
-                <div key={i} className="grid grid-cols-12 gap-2 items-end p-2 bg-zinc-800/50 rounded-lg">
-                  <div className="col-span-4">
+                <div key={i} className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end p-2 bg-zinc-800/50 rounded-lg">
+                  <div className="col-span-2 sm:col-span-4">
                     <Select label={i === 0 ? "Article *" : ""} value={l.article} onChange={e => updateLigne(i, "article", e.target.value)}>
                       <option value="">-- Article --</option>
                       {articles.map(a => <option key={a._id} value={a._id}>{a.code} — {a.libelle}</option>)}
                     </Select>
                   </div>
-                  <div className="col-span-2">
+                  <div className="col-span-1 sm:col-span-2">
                     <Input label={i === 0 ? "Quantité *" : ""} type="number" min="1" value={l.quantite} onChange={e => updateLigne(i, "quantite", e.target.value)} />
                   </div>
-                  <div className="col-span-2">
+                  <div className="col-span-1 sm:col-span-2">
                     <Input label={i === 0 ? "Prix/u (€)" : ""} type="number" min="0" step="0.01" value={l.prix_unitaire} onChange={e => updateLigne(i, "prix_unitaire", e.target.value)} />
                   </div>
-                  <div className="col-span-3">
+                  <div className="col-span-1 sm:col-span-3">
                     <Input label={i === 0 ? "Date livraison ligne" : ""} type="date" value={l.date_livraison_souhaitee} onChange={e => updateLigne(i, "date_livraison_souhaitee", e.target.value)} />
                   </div>
-                  <div className="col-span-1 flex justify-end pb-0.5">
+                  <div className="col-span-1 sm:col-span-1 flex justify-end pb-0.5">
                     {lignes.length > 1 && (
                       <button onClick={() => removeLigne(i)} className="text-red-400 hover:text-red-300 text-xl leading-none">×</button>
                     )}
@@ -313,7 +313,7 @@ export default function Commandes() {
       {detailModal && (
         <Modal open={!!detailModal} title={`Commande — ${detailModal.numero}`} onClose={() => setDetailModal(null)}>
           <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><span className="text-zinc-500">Client :</span> <span className="text-zinc-200">{detailModal.client?.nom}</span></div>
               <div><span className="text-zinc-500">Statut :</span> <Badge label={detailModal.statut} /></div>
               <div><span className="text-zinc-500">Date cmde :</span> {fmt.date(detailModal.date_commande)}</div>

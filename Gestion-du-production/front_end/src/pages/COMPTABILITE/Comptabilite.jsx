@@ -413,7 +413,7 @@ export default function Comptabilite() {
       {/* ── Create Modal ── */}
       <Modal open={modal} title="Nouvelle écriture manuelle" onClose={() => setModal(false)}>
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Select
               label="Type *"
               value={form.type}
