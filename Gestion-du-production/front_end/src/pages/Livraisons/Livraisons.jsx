@@ -54,15 +54,7 @@ function LignesDetail({ lignes }) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function livraisonMontant(liv) {
-  // Prefer backend-computed total; fall back to line calculation
-  if (liv.montant_total != null && Number(liv.montant_total) > 0) return Number(liv.montant_total);
-  // Try commande lines prices cross-referenced by ligne_commande_id
-  const cmdLignesMap = {};
-  (liv.commande?.lignes ?? []).forEach(cl => { cmdLignesMap[cl._id] = cl.prix_unitaire ?? 0; });
-  return (liv.lignes ?? []).reduce((s, l) => {
-    const prix = l.prix_unitaire ?? cmdLignesMap[l.ligne_commande_id] ?? 0;
-    return s + (l.quantite_livree ?? 0) * prix;
-  }, 0);
+  return Number(liv.montant_total) || 0;
 }
 
 // ── Excel Export (colored XLS via HTML) ───────────────────────────────────────
@@ -97,10 +89,8 @@ function exportXLS(data, filterStatut) {
   }).join("");
 
   const detailRows = data.flatMap(l => {
-    const cmdMap = {};
-    (l.commande?.lignes ?? []).forEach(cl => { cmdMap[cl._id] = cl.prix_unitaire ?? 0; });
     return (l.lignes ?? []).map((ln, i) => {
-      const prix    = ln.prix_unitaire ?? cmdMap[ln.ligne_commande_id] ?? 0;
+      const prix    = ln.prix_unitaire ?? 0;
       const montLn  = (ln.quantite_livree ?? 0) * prix;
       const bg      = i % 2 === 0 ? "#FFFFFF" : "#F9FAFB";
       return `<tr>
@@ -390,10 +380,6 @@ function exportBL(liv) {
   const dateCreation = liv.createdAt ? new Date(liv.createdAt).toLocaleDateString("fr-FR") : date;
   const montant = livraisonMontant(liv);
 
-  // Build price map from commande lines for fallback
-  const cmdPriceMap = {};
-  (liv.commande?.lignes ?? []).forEach(cl => { cmdPriceMap[cl._id] = cl.prix_unitaire ?? 0; });
-
   const BADGE = {
     prepare:  { bg: "#fef3c7", color: "#b45309", label: "Préparé"  },
     expedie:  { bg: "#dbeafe", color: "#1d4ed8", label: "Expédié"  },
@@ -403,7 +389,7 @@ function exportBL(liv) {
   const b = BADGE[liv.statut] ?? { bg: "#f3f4f6", color: "#374151", label: liv.statut };
 
   const lignesRows = (liv.lignes ?? []).map((l, i) => {
-    const prix   = l.prix_unitaire ?? cmdPriceMap[l.ligne_commande_id] ?? 0;
+    const prix   = l.prix_unitaire ?? 0;
     const total  = (l.quantite_livree ?? 0) * prix;
     return `<tr>
       <td class="center muted">${i + 1}</td>
@@ -600,10 +586,39 @@ export default function Livraisons() {
         axiosPrivate.get("/api/livraisons"),
         axiosPrivate.get("/api/commandes"),
       ]);
-      setLivraisons(livRes.data.data ?? []);
-      setCommandes(
-        (cmdRes.data.data ?? []).filter(c => ["confirmee", "en_cours"].includes(c.statut))
-      );
+      const allCmds = cmdRes.data.data ?? [];
+
+      // Build price lookup: cmdId → { lineId → prix_unitaire }
+      const cmdPriceMap = {};
+      allCmds.forEach(c => {
+        if (c.lignes?.length) {
+          cmdPriceMap[c._id] = {};
+          c.lignes.forEach(l => { cmdPriceMap[c._id][l._id] = l.prix_unitaire ?? 0; });
+        }
+      });
+
+      // Augment each livraison with a computed montant_total
+      const livs = (livRes.data.data ?? []).map(liv => {
+        if (Number(liv.montant_total) > 0) return liv;
+        // Try prices stored on livraison lines (new livraisons)
+        const fromLines = (liv.lignes ?? []).reduce(
+          (s, l) => s + (l.quantite_livree ?? 0) * (l.prix_unitaire ?? 0), 0
+        );
+        if (fromLines > 0) return { ...liv, montant_total: fromLines };
+        // Cross-reference with commande lines (old livraisons without prix_unitaire)
+        const cmdId   = liv.commande?._id ?? liv.commande;
+        const lineMap = cmdPriceMap[cmdId];
+        if (lineMap) {
+          const fromCmd = (liv.lignes ?? []).reduce(
+            (s, l) => s + (l.quantite_livree ?? 0) * (lineMap[l.ligne_commande_id] ?? 0), 0
+          );
+          if (fromCmd > 0) return { ...liv, montant_total: fromCmd };
+        }
+        return liv;
+      });
+
+      setLivraisons(livs);
+      setCommandes(allCmds.filter(c => ["confirmee", "en_cours"].includes(c.statut)));
     } catch (err) {
       console.error(err);
     } finally {
